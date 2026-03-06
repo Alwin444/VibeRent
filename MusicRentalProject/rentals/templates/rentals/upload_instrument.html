@@ -1,0 +1,16 @@
+{% extends 'MusicRentalProject/rentals/templates/rentals/base.html' %}
+
+{% block title %}Upload Instrument{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
+    <h2 class="text-3xl font-bold mb-6 text-gray-800">Post an Instrument for Rent</h2>
+    <form method="POST">
+        {% csrf_token %}
+        <div class="space-y-4">
+            {{ form.as_p }}
+        </div>
+        <button type="submit" class="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition">Upload Instrument</button>
+    </form>
+</div>
+{% endblock %}
