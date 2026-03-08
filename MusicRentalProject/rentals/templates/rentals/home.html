@@ -1,26 +1,54 @@
-{% extends 'MusicRentalProject/rentals/templates/rentals/base.html' %}
+{% extends 'rentals/base.html' %}
 
 {% block title %}MusicRent - Home{% endblock %}
 
 {% block content %}
 <div class="text-center py-10">
     <h1 class="text-4xl font-extrabold text-gray-900 mb-4">Find Your Perfect Sound</h1>
-    <p class="text-xl text-gray-600 mb-8">Rent high-quality instruments from local sellers safely and easily.</p>
+    <p class="text-xl text-gray-600 mb-8">Rent or Buy high-quality instruments from local sellers safely and easily.</p>
 </div>
 
 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
     {% for item in instruments %}
     <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 flex flex-col">
-        <img src="{{ item.image_url|default:'https://images.unsplash.com/photo-1550291652-6ea9114a47b1?w=500' }}" class="h-56 w-full object-cover">
+        <img src="{{ item.image_url|default:'https://images.unsplash.com/photo-1550291652-6ea9114a47b1?w=500' }}" class="h-56 w-full object-cover" alt="{{ item.title }}">
         <div class="p-6 flex-grow flex flex-col justify-between">
             <div>
                 <h2 class="text-xl font-bold text-gray-800">{{ item.title }}</h2>
                 <p class="text-gray-500 text-sm mt-1">By {{ item.seller.username }}</p>
                 <p class="text-gray-600 text-sm mt-3 line-clamp-2">{{ item.description }}</p>
             </div>
+            
             <div class="mt-6 flex justify-between items-center">
-                <p class="text-green-600 font-bold text-lg">${{ item.price_per_day }} / day</p>
-                <a href="{% url 'rent_item' item.id %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-lg font-medium transition">Rent</a>
+                <div class="flex flex-col space-y-1">
+                    <!-- Explicitly check against Python None and String 'None' -->
+                    {% if item.is_for_rent and item.price_per_day != None and item.price_per_day != 'None' and item.price_per_day != '' %}
+                        <p class="text-indigo-600 font-bold text-sm">Rent: ${{ item.price_per_day }} / day</p>
+                    {% endif %}
+                    {% if item.is_for_sale and item.sale_price != None and item.sale_price != 'None' and item.sale_price != '' %}
+                        <p class="text-green-600 font-bold text-sm">Buy: ${{ item.sale_price }}</p>
+                    {% endif %}
+                </div>
+                
+                {% if user.is_superuser %}
+                    <!-- Admin View: Remove Button -->
+                    <form action="{% url 'delete_instrument' item.id %}" method="POST" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" onclick="return confirm('Are you sure you want to remove this listing?');" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-medium transition">Remove</button>
+                    </form>
+                {% else %}
+                    <!-- Normal User View: Actions -->
+                    <div class="flex space-x-2">
+                        <!-- Strict checks applied to buttons as well -->
+                        {% if item.is_for_rent and item.price_per_day != None and item.price_per_day != 'None' and item.price_per_day != '' %}
+                        <a href="{% url 'rent_item' item.id %}" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 border border-indigo-300 px-4 py-2 rounded-lg font-medium transition">Rent</a>
+                        {% endif %}
+                        
+                        {% if item.is_for_sale and item.sale_price != None and item.sale_price != 'None' and item.sale_price != '' %}
+                        <a href="{% url 'buy_item' item.id %}" class="bg-green-600 hover:bg-green-700 text-white shadow px-4 py-2 rounded-lg font-medium transition">Buy</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
             </div>
         </div>
     </div>

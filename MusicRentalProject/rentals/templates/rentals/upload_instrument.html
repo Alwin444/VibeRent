@@ -1,16 +1,117 @@
-{% extends 'MusicRentalProject/rentals/templates/rentals/base.html' %}
+{% extends 'rentals/base.html' %}
 
 {% block title %}Upload Instrument{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
-    <h2 class="text-3xl font-bold mb-6 text-gray-800">Post an Instrument for Rent</h2>
+<div class="max-w-3xl mx-auto bg-white p-8 rounded-lg shadow-md mt-10 mb-10">
+    <h2 class="text-3xl font-bold mb-6 text-gray-800">Post an Instrument</h2>
+    
     <form method="POST">
         {% csrf_token %}
-        <div class="space-y-4">
-            {{ form.as_p }}
+        
+        {% if form.non_field_errors %}
+            <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <!-- Group 1: Basic Info -->
+        <div class="mb-6">
+            <h3 class="text-xl font-bold text-gray-700 border-b pb-2 mb-4">Basic Details</h3>
+            
+            <label class="block text-gray-700 font-bold mb-1">Instrument Title</label>
+            {{ form.title }}
+            <span class="text-red-500 text-sm">{{ form.title.errors }}</span>
+
+            <label class="block text-gray-700 font-bold mt-2 mb-1">Description</label>
+            {{ form.description }}
+            <span class="text-red-500 text-sm">{{ form.description.errors }}</span>
+
+            <label class="block text-gray-700 font-bold mt-2 mb-1">Image URL</label>
+            {{ form.image_url }}
+            <span class="text-red-500 text-sm">{{ form.image_url.errors }}</span>
         </div>
-        <button type="submit" class="mt-6 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg transition">Upload Instrument</button>
+
+        <!-- Group 2: Listing Options -->
+        <h3 class="text-xl font-bold text-gray-700 border-b pb-2 mb-4">Listing Options</h3>
+        <p class="text-gray-500 text-sm mb-4">Check the boxes below to offer this item for rent, sale, or both.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <!-- RENT TILE -->
+            <div class="bg-indigo-50 border border-indigo-200 p-5 rounded-lg transition-all" id="rent_container">
+                <div class="flex items-center mb-4">
+                    {{ form.is_for_rent }}
+                    <label for="id_is_for_rent" class="font-bold text-indigo-800 text-lg cursor-pointer">Available for Rent</label>
+                </div>
+                <div id="rent_price_div">
+                    <label class="block text-gray-700 font-bold mb-1">Price Per Day ($)</label>
+                    {{ form.price_per_day }}
+                    <span class="text-red-500 text-sm">{{ form.price_per_day.errors }}</span>
+                </div>
+            </div>
+
+            <!-- SALE TILE -->
+            <div class="bg-green-50 border border-green-200 p-5 rounded-lg transition-all" id="sale_container">
+                <div class="flex items-center mb-4">
+                    {{ form.is_for_sale }}
+                    <label for="id_is_for_sale" class="font-bold text-green-800 text-lg cursor-pointer">Available for Sale</label>
+                </div>
+                <div id="sale_price_div">
+                    <label class="block text-gray-700 font-bold mb-1">Total Sale Price ($)</label>
+                    {{ form.sale_price }}
+                    <span class="text-red-500 text-sm">{{ form.sale_price.errors }}</span>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="w-full bg-gray-900 hover:bg-black text-white font-bold py-3 px-4 rounded-lg transition text-lg shadow-md">List Instrument</button>
     </form>
 </div>
+
+<!-- JavaScript to hide/show prices dynamically -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const rentCheckbox = document.getElementById('id_is_for_rent');
+        const rentPriceDiv = document.getElementById('rent_price_div');
+        const rentPriceInput = document.getElementById('id_price_per_day');
+        
+        const saleCheckbox = document.getElementById('id_is_for_sale');
+        const salePriceDiv = document.getElementById('sale_price_div');
+        const salePriceInput = document.getElementById('id_sale_price');
+
+        function toggleFields() {
+            // Rent Toggle
+            if (rentCheckbox) {
+                if (rentCheckbox.checked) {
+                    if (rentPriceDiv) rentPriceDiv.style.opacity = '1';
+                    if (rentPriceInput) rentPriceInput.disabled = false;
+                } else {
+                    if (rentPriceDiv) rentPriceDiv.style.opacity = '0.5';
+                    if (rentPriceInput) {
+                        rentPriceInput.disabled = true;
+                        rentPriceInput.value = '';
+                    }
+                }
+            }
+
+            // Sale Toggle
+            if (saleCheckbox) {
+                if (saleCheckbox.checked) {
+                    if (salePriceDiv) salePriceDiv.style.opacity = '1';
+                    if (salePriceInput) salePriceInput.disabled = false;
+                } else {
+                    if (salePriceDiv) salePriceDiv.style.opacity = '0.5';
+                    if (salePriceInput) {
+                        salePriceInput.disabled = true;
+                        salePriceInput.value = '';
+                    }
+                }
+            }
+        }
+
+        if (rentCheckbox) rentCheckbox.addEventListener('change', toggleFields);
+        if (saleCheckbox) saleCheckbox.addEventListener('change', toggleFields);
+        toggleFields(); // Run on load
+    });
+</script>
 {% endblock %}

@@ -1,11 +1,68 @@
-{% extends 'MusicRentalProject/rentals/templates/rentals/base.html' %}
+{% extends 'rentals/base.html' %}
 
 {% block title %}My Dashboard{% endblock %}
 
 {% block content %}
 <div class="max-w-4xl mx-auto">
-    <h2 class="text-3xl font-bold mb-6 text-gray-800">My Rental History</h2>
     
+    {% if profile.is_seller and not profile.is_approved_seller %}
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-8 rounded shadow-sm">
+        <div class="flex">
+            <div class="ml-3">
+                <p class="text-sm text-yellow-700 font-bold">Seller Application Pending</p>
+                <p class="text-sm text-yellow-600 mt-1">Your request to become a seller is currently under review by an administrator.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="mb-6 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+        <h2 class="text-3xl font-bold text-gray-800 mb-0">My Dashboard</h2>
+        <a href="{% url 'home' %}" class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg shadow transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Browse Instruments
+        </a>
+    </div>
+    
+    <!-- PURCHASES SECTION -->
+    <h3 class="text-xl font-bold text-gray-800 mb-4 mt-8">Purchase History</h3>
+    <div class="bg-white shadow overflow-hidden sm:rounded-md mb-8">
+        <ul class="divide-y divide-gray-200">
+            {% for purchase in my_purchases %}
+            <li class="p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">{{ purchase.instrument.title }}</h3>
+                        <p class="text-sm text-gray-500 mt-1">Ordered on: {{ purchase.purchased_on|date:"M d, Y" }}</p>
+                        <p class="text-sm font-semibold text-green-600 mt-1">Price: ${{ purchase.instrument.sale_price }}</p>
+                        
+                        {% if purchase.status == 'Approved' %}
+                        <p class="mt-3 text-sm font-bold text-green-700 bg-green-50 p-2 rounded-md border border-green-200 inline-block">
+                            The Remaining order procedures and tracking info has been mailed to your email.
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full 
+                            {% if purchase.status == 'Approved' %}bg-green-100 text-green-800
+                            {% elif purchase.status == 'Pending' %}bg-yellow-100 text-yellow-800
+                            {% elif purchase.status == 'Completed' %}bg-blue-100 text-blue-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ purchase.status }}
+                        </span>
+                    </div>
+                </div>
+            </li>
+            {% empty %}
+            <li class="p-6 text-center text-gray-500">You haven't bought anything yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <!-- RENTALS SECTION -->
+    <h3 class="text-xl font-bold text-gray-800 mb-4">Rental History</h3>
     <div class="bg-white shadow overflow-hidden sm:rounded-md">
         <ul class="divide-y divide-gray-200">
             {% for rent in my_rentals %}
@@ -13,13 +70,20 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 class="text-xl font-bold text-gray-800">{{ rent.instrument.title }}</h3>
-                        <p class="text-sm text-gray-500">Requested on: {{ rent.rented_on|date:"M d, Y" }}</p>
+                        <p class="text-sm text-gray-500 mt-1">Requested on: {{ rent.rented_on|date:"M d, Y" }}</p>
+                        <p class="text-sm font-semibold text-indigo-600 mt-1">Duration: {{ rent.days }} days</p>
+                        
+                        {% if rent.status == 'Approved' %}
+                        <p class="mt-3 text-sm font-bold text-indigo-700 bg-indigo-50 p-2 rounded-md border border-indigo-200 inline-block">
+                            The Remaining rental procedures have been mailed to your email.
+                        </p>
+                        {% endif %}
                     </div>
                     <div>
                         <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full 
                             {% if rent.status == 'Approved' %}bg-green-100 text-green-800
                             {% elif rent.status == 'Pending' %}bg-yellow-100 text-yellow-800
-                            {% elif rent.status == 'Rejected' %}bg-red-100 text-red-800
+                            {% elif rent.status == 'Completed' %}bg-blue-100 text-blue-800
                             {% else %}bg-gray-100 text-gray-800{% endif %}">
                             {{ rent.status }}
                         </span>
@@ -27,10 +91,7 @@
                 </div>
             </li>
             {% empty %}
-            <li class="p-6 text-center text-gray-500">
-                You haven't requested any rentals yet. <br>
-                <a href="{% url 'home' %}" class="text-indigo-600 hover:underline mt-2 inline-block">Browse Instruments</a>
-            </li>
+            <li class="p-6 text-center text-gray-500">You haven't requested any rentals yet.</li>
             {% endfor %}
         </ul>
     </div>

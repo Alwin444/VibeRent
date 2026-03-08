@@ -1,0 +1,102 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="mb-8 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+    <div>
+        <h2 class="text-3xl font-bold text-gray-800 mb-2">Admin Control Panel</h2>
+        <p class="text-gray-600">Manage sellers and view platform activity.</p>
+    </div>
+    <div>
+        <a href="{% url 'home' %}" class="inline-flex items-center justify-center bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg shadow transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Browse Instruments (Home)
+        </a>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+    <!-- Pending Seller Requests -->
+    <div>
+        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+            <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm mr-2">{{ pending_sellers|length }}</span>
+            Pending Seller Requests
+        </h3>
+        <div class="space-y-4">
+            {% for profile in pending_sellers %}
+            <div class="bg-white p-4 rounded shadow border-l-4 border-yellow-400 flex justify-between items-center">
+                <div>
+                    <p class="font-bold">{{ profile.user.username }}</p>
+                    <p class="text-sm text-gray-500">{{ profile.user.email }}</p>
+                </div>
+                <div class="space-x-2">
+                    <a href="{% url 'handle_seller_request' profile.id 'approve' %}" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm transition">Approve</a>
+                    <a href="{% url 'handle_seller_request' profile.id 'decline' %}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition">Decline</a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-gray-500 italic">No pending requests.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Active Sellers Management -->
+    <div>
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Active Sellers</h3>
+        <div class="space-y-4">
+            {% for profile in approved_sellers %}
+            <div class="bg-white p-4 rounded shadow border-l-4 border-green-400 flex justify-between items-center">
+                <div>
+                    <p class="font-bold">{{ profile.user.username }}</p>
+                    <p class="text-sm text-gray-500">Items listed: {{ profile.user.instruments.count }}</p>
+                </div>
+                <div>
+                    <a href="{% url 'handle_seller_request' profile.id 'dismiss' %}" class="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm transition border border-red-300">Dismiss Seller</a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-gray-500 italic">No active sellers on the platform.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Global Platform Rentals -->
+<div class="mt-8">
+    <h3 class="text-xl font-bold text-gray-800 mb-4">Global Rental Activity</h3>
+    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        <ul class="divide-y divide-gray-200">
+            {% for rent in all_rentals %}
+            <li class="p-4 hover:bg-gray-50">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-indigo-600 truncate">
+                            {{ rent.instrument.title }}
+                        </p>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Seller: <span class="font-bold">{{ rent.instrument.seller.username }}</span> | 
+                            Renter: <span class="font-bold">{{ rent.renter.username }}</span>
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full 
+                            {% if rent.status == 'Approved' %}bg-green-100 text-green-800
+                            {% elif rent.status == 'Pending' %}bg-yellow-100 text-yellow-800
+                            {% elif rent.status == 'Completed' %}bg-blue-100 text-blue-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ rent.status }}
+                        </span>
+                        <p class="text-xs text-gray-400 mt-2">{{ rent.rented_on|date:"M d, Y" }} ({{ rent.days }} days)</p>
+                    </div>
+                </div>
+            </li>
+            {% empty %}
+            <li class="p-4 text-center text-gray-500">No rentals have occurred yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endblock %}

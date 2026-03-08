@@ -1,0 +1,54 @@
+{% extends 'rentals/base.html' %}
+
+{% block title %}Buy {{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto bg-white p-8 rounded-lg shadow-md mt-10">
+    <div class="text-center mb-6">
+        <h2 class="text-3xl font-bold text-gray-800">Complete Your Purchase</h2>
+        <p class="text-gray-500 mt-2">You are buying: <span class="font-bold text-gray-800">{{ item.title }}</span></p>
+    </div>
+
+    <div class="bg-green-50 border border-green-200 p-4 rounded-lg mb-6 flex justify-between items-center">
+        <span class="text-gray-600 font-medium">Total Price:</span>
+        <span class="text-green-700 font-bold text-2xl">${{ item.sale_price }}</span>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        
+        <h3 class="font-bold text-lg mb-3 border-b pb-2">Shipping Information</h3>
+        <div class="mb-4">
+            <label for="address" class="block text-gray-700 font-bold mb-2">Delivery Address:</label>
+            <textarea id="address" name="address" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="Enter your full shipping address" required></textarea>
+        </div>
+        
+        <div class="mb-6">
+            <label for="contact" class="block text-gray-700 font-bold mb-2">Contact Number:</label>
+            <input type="text" id="contact" name="contact" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" placeholder="+1 (555) 000-0000" required>
+        </div>
+
+        <h3 class="font-bold text-lg mb-3 border-b pb-2">Payment Details</h3>
+        <div class="mb-4">
+            <label class="block text-gray-700 font-bold mb-2">Name on Card:</label>
+            <input type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50" placeholder="John Doe" required>
+        </div>
+        
+        <div class="mb-6">
+            <label class="block text-gray-700 font-bold mb-2">Card Number:</label>
+            <input type="text" class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 mb-2" placeholder="XXXX-XXXX-XXXX-XXXX" required>
+            <div class="flex space-x-4">
+                <input type="text" class="w-1/2 p-3 border border-gray-300 rounded-lg bg-gray-50" placeholder="MM/YY" required>
+                <input type="text" class="w-1/2 p-3 border border-gray-300 rounded-lg bg-gray-50" placeholder="CVC" required>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">Note: This is a prototype. Do not enter real credit card details.</p>
+        </div>
+        
+        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition text-lg shadow-lg">Confirm Payment & Order</button>
+    </form>
+    
+    <div class="text-center mt-4">
+        <a href="{% url 'home' %}" class="inline-block text-gray-500 hover:text-gray-700 underline">Cancel</a>
+    </div>
+</div>
+{% endblock %}

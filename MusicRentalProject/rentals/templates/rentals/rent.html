@@ -1,4 +1,4 @@
-{% extends 'MusicRentalProject/rentals/templates/rentals/base.html' %}
+{% extends 'rentals/base.html' %}
 
 {% block title %}Rent {{ item.title }}{% endblock %}
 
@@ -15,6 +15,12 @@
 
     <form method="POST">
         {% csrf_token %}
+        <!-- NEW FIELD: Number of Days -->
+        <div class="mb-6 text-left">
+            <label for="days" class="block text-gray-700 font-bold mb-2">Number of Days to Rent:</label>
+            <input type="number" id="days" name="days" min="1" value="1" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+        </div>
+        
         <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition text-lg shadow-lg">Confirm Rental Request</button>
     </form>
     

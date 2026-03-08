@@ -1,4 +1,4 @@
-{% extends 'MusicRentalProject/rentals/templates/rentals/base.html' %}
+{% extends 'rentals/base.html' %}
 
 {% block title %}Seller Dashboard{% endblock %}
 
@@ -21,9 +21,17 @@
             <div class="bg-white p-4 rounded shadow flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-lg">{{ item.title }}</h3>
-                    <p class="text-gray-500 text-sm">${{ item.price_per_day }}/day</p>
-                    <p class="text-xs {% if item.is_available %}text-green-600{% else %}text-red-500{% endif %} mt-1">
-                        {% if item.is_available %}In Stock{% else %}Out of Stock / Rented{% endif %}
+                    <div class="flex space-x-3 text-sm mt-1">
+                        <!-- Ensure value exists before displaying to avoid 'None' -->
+                        {% if item.is_for_rent and item.price_per_day %}
+                            <span class="text-indigo-600 font-semibold">Rent: ${{ item.price_per_day }}/d</span>
+                        {% endif %}
+                        {% if item.is_for_sale and item.sale_price %}
+                            <span class="text-green-600 font-semibold">Sale: ${{ item.sale_price }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="text-xs {% if item.is_available %}text-green-600{% else %}text-red-500{% endif %} mt-2">
+                        {% if item.is_available %}In Stock{% else %}Out of Stock / Sold / Rented{% endif %}
                     </p>
                 </div>
                 <div>
@@ -38,26 +46,59 @@
 
     <!-- Right Column: Order Management -->
     <div>
-        <h2 class="text-2xl font-bold text-gray-800 mb-6">Rental Requests</h2>
-        
-        <div class="space-y-4">
-            {% for req in rent_requests %}
-            <div class="bg-white p-5 rounded shadow border-l-4 {% if req.status == 'Pending' %}border-yellow-400{% elif req.status == 'Approved' %}border-green-400{% else %}border-gray-400{% endif %}">
+        <!-- PURCHASES -->
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">Purchase Orders (Sales)</h2>
+        <div class="space-y-4 mb-8">
+            {% for req in purchase_requests %}
+            <div class="bg-white p-5 rounded shadow border-l-4 {% if req.status == 'Pending' %}border-yellow-400{% elif req.status == 'Approved' %}border-green-400{% elif req.status == 'Completed' %}border-blue-400{% else %}border-gray-400{% endif %}">
                 <div class="flex justify-between items-start mb-2">
                     <div>
-                        <p class="font-bold text-lg">{{ req.instrument.title }}</p>
-                        <p class="text-sm text-gray-600">Requested by: <span class="font-semibold">{{ req.renter.username }}</span></p>
-                        <p class="text-xs text-gray-400">Date: {{ req.rented_on|date:"M d, Y" }}</p>
+                        <p class="font-bold text-lg text-green-700">{{ req.instrument.title }}</p>
+                        <p class="text-sm text-gray-600">Buyer: <span class="font-semibold">{{ req.buyer.username }}</span></p>
+                        <p class="text-xs text-gray-400 mt-1">Date: {{ req.purchased_on|date:"M d, Y" }}</p>
+                        <p class="text-sm mt-2 text-gray-700 bg-gray-50 p-2 rounded">
+                            <span class="font-bold">Ship To:</span> {{ req.address }}<br>
+                            <span class="font-bold">Contact:</span> {{ req.contact_number }}
+                        </p>
                     </div>
-                    <span class="text-sm font-semibold">{{ req.status }}</span>
+                    <span class="text-sm font-semibold bg-gray-100 px-2 py-1 rounded">{{ req.status }}</span>
                 </div>
                 
                 <div class="mt-4 flex space-x-2">
                     {% if req.status == 'Pending' %}
-                        <a href="{% url 'handle_rent_request' req.id 'approve' %}" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm">Accept</a>
-                        <a href="{% url 'handle_rent_request' req.id 'reject' %}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">Reject</a>
+                        <a href="{% url 'handle_purchase_request' req.id 'approve' %}" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded text-sm transition">Accept & Ship</a>
+                        <a href="{% url 'handle_purchase_request' req.id 'reject' %}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition">Reject</a>
                     {% elif req.status == 'Approved' %}
-                        <a href="{% url 'handle_rent_request' req.id 'complete' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm">Mark Returned (Complete)</a>
+                        <a href="{% url 'handle_purchase_request' req.id 'complete' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition">Mark Delivered</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">No purchase requests.</p>
+            {% endfor %}
+        </div>
+
+        <!-- RENTALS -->
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">Rental Requests</h2>
+        <div class="space-y-4">
+            {% for req in rent_requests %}
+            <div class="bg-white p-5 rounded shadow border-l-4 {% if req.status == 'Pending' %}border-yellow-400{% elif req.status == 'Approved' %}border-green-400{% elif req.status == 'Completed' %}border-blue-400{% else %}border-gray-400{% endif %}">
+                <div class="flex justify-between items-start mb-2">
+                    <div>
+                        <p class="font-bold text-lg text-indigo-700">{{ req.instrument.title }}</p>
+                        <p class="text-sm text-gray-600">Requested by: <span class="font-semibold">{{ req.renter.username }}</span></p>
+                        <p class="text-xs text-gray-400 mt-1">Date: {{ req.rented_on|date:"M d, Y" }}</p>
+                        <p class="text-sm font-bold text-indigo-600 mt-2">Duration: {{ req.days }} days</p>
+                    </div>
+                    <span class="text-sm font-semibold bg-gray-100 px-2 py-1 rounded">{{ req.status }}</span>
+                </div>
+                
+                <div class="mt-4 flex space-x-2">
+                    {% if req.status == 'Pending' %}
+                        <a href="{% url 'handle_rent_request' req.id 'approve' %}" class="bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1 rounded text-sm transition">Accept</a>
+                        <a href="{% url 'handle_rent_request' req.id 'reject' %}" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition">Reject</a>
+                    {% elif req.status == 'Approved' %}
+                        <a href="{% url 'handle_rent_request' req.id 'complete' %}" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition">Mark Returned (Complete)</a>
                     {% endif %}
                 </div>
             </div>
@@ -66,6 +107,5 @@
             {% endfor %}
         </div>
     </div>
-
 </div>
 {% endblock %}
