@@ -217,11 +217,20 @@ def handle_purchase_request(request, purchase_id, action):
 
 @login_required
 def delete_instrument(request, item_id):
-    if not request.user.is_superuser:
-        return redirect('home')
+    instrument = get_object_or_404(Instrument, id=item_id)
+    
+    # Check if the user is an admin OR the seller who owns the instrument
+    if not (request.user.is_superuser or request.user == instrument.seller):
+        messages.error(request, "Access denied. You can only remove your own items.")
+        return redirect('dashboard')
+        
     if request.method == 'POST':
-        instrument = get_object_or_404(Instrument, id=item_id)
         title = instrument.title
         instrument.delete()
         messages.success(request, f"Instrument '{title}' removed.")
+        
+    # Redirect back to the page the user came from (either seller dashboard or home)
+    referer = request.META.get('HTTP_REFERER')
+    if referer:
+        return redirect(referer)
     return redirect('home')
